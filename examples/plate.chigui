@@ -1,0 +1,78 @@
+# 尺规 Chigui-Pipe 示例 1：通用机械零件 —— 安装底板（精准尺寸图）
+# 运行：chigui eval examples/plate.chigui --out out/plate.dxf --svg out/plate.svg --json out/plate.json
+units mm
+
+layer OUTLINE color=#000000 lw=0.5
+layer CENTER  color=#c00000 lw=0.25 lt=CENTER
+layer DIM     color=#1e5aa8 lw=0.18
+layer TEXT    color=#000000 lw=0.25
+layer HATCH   color=#6e6e6e lw=0.13
+
+dimstyle STANDARD text_h=3.5 arrow=2.5 decimals=2
+
+sheet A4 scale=1 name="安装底板" number="CG-PLATE-001" material="45 钢" author="chigui" date="2026-12-28"
+
+# ---------- 块：中心十字标记 ----------
+block CM base=(0,0) {
+  line (-5,0) (5,0) layer=CENTER
+  line (0,-5) (0,5) layer=CENTER
+}
+
+# ---------- 主视图：120 × 70 底板 ----------
+let W = 120
+let H = 70
+PLATE = poly (0,0) (W,0) (W,H) (0,H) closed=true layer=OUTLINE
+
+# 4 × Φ8 安装孔
+H1 = circle (15,15) 4 layer=OUTLINE
+H2 = circle (105,15) 4 layer=OUTLINE
+H3 = circle (105,55) 4 layer=OUTLINE
+H4 = circle (15,55) 4 layer=OUTLINE
+# 中心通孔 Φ30 H7
+BORE = circle (60,35) 15 layer=OUTLINE
+
+# 中心线
+line (-8,35) (128,35) layer=CENTER
+line (60,-8) (60,78) layer=CENTER
+
+# 中心十字标记（块插入；主孔放大 2.5 倍）
+insert CM at=(15,15) layer=CENTER
+insert CM at=(105,15) layer=CENTER
+insert CM at=(105,55) layer=CENTER
+insert CM at=(15,55) layer=CENTER
+insert CM at=(60,35) scale=2.5 layer=CENTER
+
+# ---------- 尺寸标注（expect 为断言值：标注实测必须等于期望，否则脚本失败回滚） ----------
+D_W   = dim_h (0,0) (W,0) offset=-14 expect=120 layer=DIM
+D_H   = dim_v (0,0) (0,H) offset=-14 expect=70 layer=DIM
+D_PX  = dim_h (15,15) (105,15) offset=60 expect=90 layer=DIM
+D_PY  = dim_v (15,15) (15,55) offset=-11 expect=40 layer=DIM
+# 小孔/通孔用机械制图直径标注：斜向尺寸线过圆心（圆外双箭头由外向内指在圆周上，两端越箭底留尾线）→ 沿径向引出到板外 elbow → 水平肩线 → 文字在肩线上方
+D_4H  = dim_dia (15,15) 4 angle=135 expect=8 text="4×Φ8" elbow=(-20,8) layer=DIM
+D_B   = dim_dia (60,35) 15 angle=45 expect=30 text="Φ30 H7" elbow=(132,52) layer=DIM
+
+# ---------- A—A 剖视图：沿水平中心线切开的两个剖面（板厚 10） ----------
+text "A" at=(-24,35) height=5 align=center layer=TEXT
+text "A" at=(132,35) height=5 align=center layer=TEXT
+
+SEC_L = poly (0,-60) (45,-60) (45,-50) (0,-50) closed=true layer=OUTLINE
+SEC_R = poly (75,-60) (120,-60) (120,-50) (75,-50) closed=true layer=OUTLINE
+HATCH_L = hatch "ANSI31" [[(0,-60),(45,-60),(45,-50),(0,-50)]] scale=1.2 layer=HATCH
+HATCH_R = hatch "ANSI31" [[(75,-60),(120,-60),(120,-50),(75,-50)]] scale=1.2 layer=HATCH
+text "A—A" at=(60,-42) height=5 align=center layer=TEXT
+
+D_SL = dim_h (0,-60) (45,-60) offset=-10 expect=45 layer=DIM
+D_SR = dim_h (75,-60) (120,-60) offset=-10 expect=45 layer=DIM
+D_T  = dim_v (0,-60) (0,-50) offset=-10 expect=10 layer=DIM
+
+# ---------- 精准断言：任何一项不满足，整张图回滚、不输出 ----------
+assert area PLATE 8400
+assert area BORE 706.858347 tol=1e-4
+assert area H1 50.265482 tol=1e-4
+assert area HATCH_L 450
+assert area HATCH_R 450
+assert length D_W 120
+assert bbox PLATE (0,0) (120,70)
+assert layer OUTLINE
+assert valid
+echo "plate: all assertions passed"

@@ -1,0 +1,9 @@
+[package]
+name = "chigui-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chigui-core = { path = "../chigui-core" }
+serde_json = { workspace = true }

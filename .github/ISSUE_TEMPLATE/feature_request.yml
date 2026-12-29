@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a capability or workflow improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to draw or automate, and what blocks you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Script syntax, CLI flag, output format or MCP tool you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: example
+    attributes:
+      label: Example script or drawing
+      description: Optional `.chigui` snippet or SVG sketch.
+      render: text

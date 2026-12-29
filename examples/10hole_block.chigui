@@ -1,0 +1,68 @@
+# 尺规 Chigui-Pipe 示例 3：Sculta 3D 配套出图 —— 10 孔定位块
+# 读取 3D 模型 → 俯视/主视/右视三视图 + Z=10 水平剖视 → 自动外包络标注 + 手工孔距/孔径标注 + 技术要求 → A3 1:1
+# 运行（需 sculta 在 PATH 或设置 SCULTA_BIN）：
+#   chigui eval examples/10hole_block.chigui --out out/10孔定位块.dxf --svg out/10孔定位块.svg --json out/10孔定位块.json
+units mm
+
+layer VIEW_TOP    color=#000000 lw=0.5
+layer VIEW_FRONT  color=#000000 lw=0.5
+layer VIEW_RIGHT  color=#000000 lw=0.5
+layer SECTION_Z10 color=#000000 lw=0.5
+layer HATCH       color=#6e6e6e lw=0.13
+layer CENTER      color=#c00000 lw=0.18 lt=CENTER
+layer DIM         color=#145aaa lw=0.18
+layer TEXT        color=#111111 lw=0.25
+
+dimstyle STANDARD text_h=3.5 arrow=2.5 ext_offset=1.0 ext_overshoot=1.5 text_gap=0.8 decimals=2
+
+sheet A3 scale=1 name="10孔定位块" number="CG-BLK-010" material="PLA" author="chigui" date="2026-12-28"
+
+# 孔中心十字标记（俯视图 Ø12.6 孔口、剖视图 Ø10.6 孔身共用）
+block CM base=(0,0) {
+  line (-8,0) (8,0) layer=CENTER
+  line (0,-8) (0,8) layer=CENTER
+}
+
+# Sculta 3D → 2D：三视图 + Z=10 剖视（过孔身），外包络尺寸 + 俯视图圆孔自动标注
+project "../../models/10孔定位块/10孔定位块.sculta" views="top,front,right" sections="10" bbox_dims=true circle_dims=true hatch=ANSI31 label_scale=1
+
+# ---------- 俯视图：10 孔中心标记 ----------
+insert CM at=(33.3,-30.48) layer=CENTER
+insert CM at=(51.3,-30.48) layer=CENTER
+insert CM at=(69.3,-30.48) layer=CENTER
+insert CM at=(87.3,-30.48) layer=CENTER
+insert CM at=(105.3,-30.48) layer=CENTER
+insert CM at=(33.3,-48.48) layer=CENTER
+insert CM at=(51.3,-48.48) layer=CENTER
+insert CM at=(69.3,-48.48) layer=CENTER
+insert CM at=(87.3,-48.48) layer=CENTER
+insert CM at=(105.3,-48.48) layer=CENTER
+
+# ---------- 剖视图 Z=10：10 孔中心标记 ----------
+insert CM at=(26.86,-141.76) layer=CENTER
+insert CM at=(44.86,-141.76) layer=CENTER
+insert CM at=(62.86,-141.76) layer=CENTER
+insert CM at=(80.86,-141.76) layer=CENTER
+insert CM at=(98.86,-141.76) layer=CENTER
+insert CM at=(26.86,-159.76) layer=CENTER
+insert CM at=(44.86,-159.76) layer=CENTER
+insert CM at=(62.86,-159.76) layer=CENTER
+insert CM at=(80.86,-159.76) layer=CENTER
+insert CM at=(98.86,-159.76) layer=CENTER
+
+# ---------- 孔阵列间距标注（俯视图） ----------
+# 列距 18 × 4 跨 = 72（置于总长 100 标注与剖视图之间）
+D_PITCH_X = dim_h (33.3,-48.48) (105.3,-48.48) offset=-53.5 expect=72 text="4×18=72" layer=DIM
+# 行距 18（靠近零件右侧，不占空白区；自动圆孔标注从最下排孔位向下引出）
+D_PITCH_Y = dim_v (105.3,-48.48) (105.3,-30.48) offset=20.7 expect=18 text="18" layer=DIM
+# 剖视图孔身直径：10×Φ10.6（实测半径 5.3，期望 10.6）
+D_BORE = dim_dia (98.86,-159.76) 5.3 angle=45 expect=10.6 text="10×Φ10.6" elbow=(120,-166) layer=DIM
+
+# ---------- 技术要求 ----------
+text "技术要求" at=(150,-134) height=4.5 align=left layer=TEXT
+text "1. 材料 PLA；未注尺寸单位为 mm；底板四角 R10、凸台四角 R12、凸台顶边倒圆 R2。" at=(150,-142) height=3.5 align=left layer=TEXT
+text "2. 10×Φ10.6 盲孔，深 15，孔底保留底板 2mm；2 行×5 列，行距、列距均为 18。" at=(150,-150) height=3.5 align=left layer=TEXT
+text "3. 孔口倒角 10×C1（45°），倒角后孔口直径为 Φ12.6（俯视图标注）。" at=(150,-158) height=3.5 align=left layer=TEXT
+text "4. 凸台 90×45×15 居中置于底板 100×70×2 上，总高 17。" at=(150,-166) height=3.5 align=left layer=TEXT
+
+echo "10-hole locating block: top/front/right + section Z=10 on A3 1:1"

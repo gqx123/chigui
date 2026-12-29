@@ -1,0 +1,23 @@
+# 尺规 Chigui-Pipe 示例 2：Sculta 3D 配套出图
+# 读取 Sculta 的 3D 脚本 → 投影 FRONT / TOP / RIGHT 三视图 + Z=0 剖视图 → 自动外包络/圆孔标注 + ANSI31 剖面线 → A4 1:50 图纸
+# 运行（需本机 sculta 在 PATH 或设置 SCULTA_BIN）：chigui eval examples/flange.chigui --out out/flange.dxf --svg out/flange.svg
+units mm
+
+layer VIEW_FRONT color=#000000 lw=0.5
+layer VIEW_TOP   color=#000000 lw=0.5
+layer VIEW_RIGHT color=#000000 lw=0.5
+layer SECTION_Z0 color=#000000 lw=0.5
+layer HATCH      color=#6e6e6e lw=0.13
+layer DIM        color=#145aaa lw=0.18
+layer TEXT       color=#111111 lw=0.25
+
+# 1:50 图纸：标注字高 3.5mm × 50 = 175（模型单位）
+dimstyle STANDARD text_h=175 arrow=125 ext_offset=50 ext_overshoot=75 text_gap=40 decimals=1
+
+sheet A4 scale=50 name="法兰盘 FLANGE" number="CG-FLG-050" material="brushed steel" author="chigui" date="2026-12-28"
+
+# Sculta 3D → 2D：三视图 + 剖视，全落成可编辑图元（VIEW_* / SECTION_Z0 / HATCH / DIM / TEXT）
+project "../../sculta/examples/quickstart/flange.sculta" views="front,top,right" sections="0" bbox_dims=true circle_dims=true hatch=ANSI31 label_scale=50
+
+echo "flange: projected front/top/right + section Z=0 onto A4 1:50"
+# 注：桥接生成的圆/尺寸都是普通图元，可在脚本里继续 move/rotate/erase 或加自己的标注

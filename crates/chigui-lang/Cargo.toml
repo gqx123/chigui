@@ -1,0 +1,9 @@
+[package]
+name = "chigui-lang"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chigui-core = { path = "../chigui-core" }
+chigui-bridge = { path = "../chigui-bridge" }

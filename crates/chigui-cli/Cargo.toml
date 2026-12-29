@@ -1,0 +1,17 @@
+[package]
+name = "chigui-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "chigui"
+path = "src/main.rs"
+
+[dependencies]
+chigui-core = { path = "../chigui-core" }
+chigui-dxf = { path = "../chigui-dxf" }
+chigui-svg = { path = "../chigui-svg" }
+chigui-bridge = { path = "../chigui-bridge" }
+chigui-lang = { path = "../chigui-lang" }
+serde_json = { workspace = true }

@@ -1,0 +1,6 @@
+# On Windows GNU toolchains, when the checkout lives under a path containing
+# non-ASCII characters, GNU ld (mingw) cannot open the output file. Use the
+# rust-lld linker shipped with the toolchain for that target only, so Linux and
+# macOS builds keep their default system linker.
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "linker=rust-lld"]
