@@ -14,7 +14,10 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-_bin = os.environ.get("CHIGUI_BIN") or os.path.join(HERE, "chigui.exe")
+# When run from the source tree the script lives in scripts/; in a release zip
+# it is copied next to the binary at the package root.
+ROOT = os.path.dirname(HERE) if os.path.basename(HERE).lower() == "scripts" else HERE
+_bin = os.environ.get("CHIGUI_BIN") or os.path.join(ROOT, "chigui.exe")
 EXE = _bin if os.path.isabs(_bin) else os.path.abspath(_bin)
 PASS = []
 FAIL = []
@@ -29,7 +32,7 @@ def check(name, cond, detail=""):
         print(f"  FAIL  {name}  {detail}")
 
 
-def run(args, cwd=HERE):
+def run(args, cwd=ROOT):
     return subprocess.run(
         [EXE] + args, cwd=cwd, capture_output=True, text=True,
         encoding="utf-8", errors="replace", timeout=120,
@@ -107,7 +110,7 @@ def main():
               p.returncode == 3 and not os.path.exists(bad_dxf) and not os.path.exists(bad_svg), f"rc={p.returncode}")
 
         # 5. optional Sculta bridge smoke test when sculta CLI is installed
-        model = os.path.join("examples", "bearing_6208.sculta")
+        model = os.path.join(ROOT, "examples", "bearing_6208.sculta")
         sculta_bin = os.environ.get("SCULTA_BIN") or shutil.which("sculta")
         if sculta_bin and os.path.exists(model):
             sdxf = os.path.join(tmp, "b3d.dxf")
