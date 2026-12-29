@@ -67,6 +67,12 @@ def main():
         src = os.path.join(ROOT, fn)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(stage, fn))
+    docs_dir = os.path.join(ROOT, "docs")
+    if os.path.isdir(docs_dir):
+        os.makedirs(os.path.join(stage, "docs"), exist_ok=True)
+        for fn in sorted(os.listdir(docs_dir)):
+            if fn.lower().endswith(".svg"):
+                shutil.copy2(os.path.join(docs_dir, fn), os.path.join(stage, "docs", fn))
     shutil.copy2(os.path.join(ROOT, "scripts", "verify_release.py"), os.path.join(stage, "verify.py"))
     ex_dir = os.path.join(ROOT, "examples")
     for fn in sorted(os.listdir(ex_dir)):
